@@ -194,6 +194,10 @@ class ConsumerLifecycleTests(unittest.TestCase):
         environment = dict(os.environ, KILIX_TELEMETRY_RUNTIME=str(self.paths.directory))
         process = subprocess.Popen(command, env=environment)
         self.children.append(process)
+        deadline = time.monotonic() + 5
+        while not daemon_running(self.paths) and time.monotonic() < deadline:
+            self.assertIsNone(process.poll())
+            time.sleep(.03)
         time.sleep(.5)
         self.assertIsNone(process.poll())
         self.assertTrue(daemon_running(self.paths))
